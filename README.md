@@ -36,50 +36,64 @@ Applications are sent through Gmail only after user approval. When a recruiter e
 | HTTP Requests        | Requests                   |
 | Configuration        | Python Dotenv              |
 
+## Project Structure
+
 ## System Architecture
 
-```text
-Telegram Referral Channels
-          |
-          v
-   Telethon Scanner
-          |
-          v
-  Ollama - Llama 3.2
-          |
-          v
- Job Extraction & Filtering
-          |
-          v
-      MySQL Database
-          |
-          v
- Notification Processing
-          |
-          v
-    Flask API / n8n
-          |
-          v
- Telegram Job Notification
-          |
-          v
-   User Approval / Rejection
-          |
-          v
-    +-----+------+
-    |            |
-    v            v
- Recruiter     Application
-   Email          URL
-    |              |
-    v              v
- Gmail Send     Manual Submission
-    |
-    v
- Application Status Tracking
+The system follows a modular, event-driven architecture that connects Telegram job discovery, local AI processing, database management and human-approved application workflows.
+
+```mermaid
+flowchart TD
+    A["Telegram Referral Groups"] --> B["Telethon Job Scanner"]
+
+    B --> C["Ollama - Llama 3.2"]
+    C --> D["Job Extraction & Classification"]
+    D --> E["Candidate-Job Matching"]
+
+    E --> F[("MySQL Database")]
+
+    F --> G["n8n Cloud Workflow"]
+
+    G --> H["Telegram Job Notification"]
+    H --> I{"User Decision"}
+
+    I -->|Approve| J["Application Processing"]
+    I -->|Reject| K["Record Rejection in MySQL"]
+
+    J --> L{"Recruiter Email Available?"}
+
+    L -->|Yes| M["Gmail Application"]
+    L -->|No| N["Application URL Discovery"]
+
+    M --> O["Update Application Status"]
+    N --> P["Manual Application Submission"]
+
+    O --> F
+    K --> F
+
+    Q["Flask Notification API"] <-->|HTTP Requests| G
+    R["Cloudflare Quick Tunnel"] <--> Q
+    S["Local Mac Environment"] --- B
+    S --- C
+    S --- F
+    S --- Q
 ```
 
-## Project Structure
+### Architecture Components
+
+| Component                    | Responsibility                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| Telethon                     | Retrieves Telegram job posts                                                   |
+| Ollama                       | Extracts structured job information locally                                    |
+| Python Classification Engine | Matches opportunities against candidate criteria                               |
+| MySQL                        | Stores jobs, classifications and application records                           |
+| n8n Cloud                    | Orchestrates notifications and approval workflows                              |
+| Telegram Bot                 | Delivers job notifications and collects decisions                              |
+| Flask API                    | Handles authenticated notification and application-status requests             |
+| Cloudflare Tunnel            | Exposes the local Flask API to n8n Cloud                                       |
+| Gmail                        | Sends approved application emails when recruiter contact details are available |
+
+**Human-in-the-loop:** Applications requiring an email are sent only after user approval. Opportunities containing application URLs can be reviewed and submitted manually.
 
 ```text
 AI-Job-Application-Management-Assistant/
@@ -176,9 +190,9 @@ External integrations must be configured independently; credentials and producti
 
 ### Telegram Email Approval Preview
 
-The system generates an application email preview and sends it to Telegram, where the user can review and approve or decline before proceeding.
+The system generates an application email preview and sends it to Telegram, where the user can review and approve or decline before proceeding
 
-![Telegram Email Approval Preview](screenshots/telegram-email-approval-preview.jpg)
+![Telegram Email Approval Preview](./screenshots/telegram-email-approval-preview.jpg)
 
 ## Application Workflow
 
