@@ -1,0 +1,16 @@
+# Environment variables and secrets
+.env
+*.session
+*.session-journal
+
+# Python environment and cache
+venv/
+__pycache__/
+*.py[cod]
+
+# Logs
+logs/
+*.log
+
+# macOS
+.DS_Store
