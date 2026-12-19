@@ -48,7 +48,7 @@ flowchart TD
 
     B --> C["Ollama - Llama 3.2"]
     C --> D["Job Extraction"]
-    D --> E["Python Classification and Matching"]
+    D --> E["Python Classification & Matching"]
 
     E --> F[("MySQL Database")]
 
@@ -64,16 +64,15 @@ flowchart TD
     J --> L{"Recruiter Email Available?"}
 
     L -->|Yes| M["Gmail Application"]
-    L -->|No| N["Application URL Extraction"]
+    L -->|No| N["Application URL Discovery"]
 
-    M --> O["Update Application Status"]
+    M --> O["Application Status Update"]
     N --> P["Manual Application Submission"]
 
-    K --> Q["Flask Notification API"]
-    O --> Q
+    O --> F
+    K --> F
 
-    Q --> F
-
+    Q["Flask Notification API"] <-->|HTTP Requests| G
     R["Cloudflare Quick Tunnel"] <--> Q
 ```
 
@@ -81,45 +80,71 @@ flowchart TD
 
 | Component                    | Responsibility                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------ |
-| Telethon                     | Retrieves job posts from Telegram referral channels                            |
+| Telethon                     | Retrieves Telegram job posts                                                   |
 | Ollama                       | Extracts structured job information locally                                    |
-| Python Classification Engine | Evaluates opportunities against candidate criteria                             |
+| Python Classification Engine | Matches opportunities against candidate criteria                               |
 | MySQL                        | Stores jobs, classifications, and application records                          |
 | n8n Cloud                    | Orchestrates notifications and approval workflows                              |
-| Telegram Bot                 | Delivers job notifications and collects user decisions                         |
+| Telegram Bot                 | Delivers job notifications and collects decisions                              |
 | Flask API                    | Handles authenticated notification and application-status requests             |
-| Cloudflare Tunnel            | Provides connectivity between n8n Cloud and the local Flask API                |
+| Cloudflare Tunnel            | Exposes the local Flask API to n8n Cloud                                       |
 | Gmail                        | Sends approved application emails when recruiter contact details are available |
 
-**Human-in-the-loop:** Email applications require user approval before sending. Opportunities containing application URLs can be reviewed and submitted manually.
+**Human-in-the-loop:** Applications requiring an email are sent only after user approval. Opportunities containing application URLs can be reviewed and submitted manually.
 
 ## Project Structure
 
 ```text
 AI-Job-Application-Management-Assistant/
 │
+├── screenshots/
+│   ├── Job_classification.png
+│   ├── my-sql-job-records.png
+│   ├── telegram-email-approval-preview.jpg
+│   └── n8n-automation-workflow.png
+│
 ├── database.py
 ├── fetch_groups.py
 ├── job_filter.py
-├── telegram_job_scanner.py
-│
+├── migrate_historical_jobs.py
 ├── notification_api.py
 ├── notification_worker.py
 ├── prepare_applications.py
 ├── review_jobs.py
-├── migrate_historical_jobs.py
-│
 ├── start_flask_tunnel.sh
+├── telegram_job_scanner.py
 │
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
-├── README.md
-│
-└── screenshots/
-    ├── telegram-email-approval-preview.jpg
-    └── n8n-automation-workflow.png
+└── README.md
 ```
+
+## Workflow Screenshots
+
+### 1. Telegram Email Approval Preview
+
+The system sends an application email preview to Telegram, allowing the user to review and approve or decline before proceeding.
+
+![Telegram Email Approval Preview](./screenshots/telegram-email-approval-preview.jpg)
+
+### 2. n8n Automation Workflow
+
+The n8n workflow coordinates job processing, Telegram notifications, approval handling, application processing, Gmail integration, and application-status updates.
+
+![n8n Automation Workflow](./screenshots/n8n-automation-workflow.png)
+
+### 3. Job Classification Results
+
+The Python classification engine evaluates job opportunities against predefined candidate roles, eligibility criteria, and skill requirements. Opportunities are categorised as ACCEPT, REVIEW, or REJECT.
+
+![Job Classification Results](./screenshots/Job_classification.png)
+
+### 4. MySQL Job Records
+
+MySQL stores extracted job opportunities, classification decisions, and application-related records, providing persistent storage and duplicate prevention.
+
+![MySQL Job Records](./screenshots/my-sql-job-records.png)
 
 ## Installation and Setup
 
@@ -147,13 +172,13 @@ pip install -r requirements.txt
 
 ### 4. Configure Environment Variables
 
-Create your local environment file:
+Create a `.env` file using the provided example:
 
 ```bash
 cp .env.example .env
 ```
 
-Configure the required values:
+Update the configuration with your own credentials:
 
 - MySQL connection details
 - Telegram API credentials
@@ -164,23 +189,25 @@ Never commit your actual `.env` file or Telegram session files.
 
 ### 5. Configure MySQL
 
-Install and start MySQL, create the `job_assistant` database, and configure the connection details in `.env`.
+Create a MySQL database and configure the required tables.
 
-Ensure the required database tables are available before running the scanner and notification components.
+The database layer manages job records, application statuses, and notification delivery tracking.
+
+Configure the database connection using the environment variables provided in `.env.example`.
 
 ### 6. Configure Ollama
 
-Install Ollama and download the local model:
+Install Ollama and download the model:
 
 ```bash
 ollama pull llama3.2:3b
 ```
 
-Ensure the Ollama service is running before starting the job scanner.
+Ensure the local Ollama service is running before starting the scanner.
 
 ### 7. Configure External Integrations
 
-The complete workflow requires:
+The complete workflow also requires:
 
 - Telegram API credentials and an authorised Telegram session.
 - A Telegram bot for notifications and approval interactions.
@@ -189,20 +216,6 @@ The complete workflow requires:
 - Flask API access through a secure tunnel when using n8n Cloud.
 
 External integrations must be configured independently. Credentials and production workflow exports are not included in this repository.
-
-## Workflow Screenshots
-
-### 1. Telegram Email Approval Preview
-
-The system generates an application email preview and sends it to Telegram, allowing the user to review and approve or decline the application before proceeding.
-
-![Telegram Email Approval Preview](./screenshots/telegram-email-approval-preview.jpg)
-
-### 2. n8n Automation Workflow
-
-The n8n workflow coordinates job processing, Telegram notifications, approval handling, application processing, Gmail integration, and application-status updates.
-
-![n8n Automation Workflow](./screenshots/n8n-automation-workflow.png)
 
 ## Application Workflow
 
