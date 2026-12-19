@@ -172,6 +172,14 @@ The complete workflow also requires:
 
 External integrations must be configured independently; credentials and production workflow exports are not included in this repository.
 
+## Workflow Screenshots
+
+### Telegram Email Approval Preview
+
+The system generates an application email preview and sends it to Telegram, where the user can review and approve or decline before proceeding.
+
+![Telegram Email Approval Preview](screenshots/telegram-email-approval-preview.jpg)
+
 ## Application Workflow
 
 1. The scanner retrieves messages from configured Telegram referral channels.
