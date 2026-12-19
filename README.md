@@ -48,7 +48,7 @@ flowchart TD
 
     B --> C["Ollama - Llama 3.2"]
     C --> D["Job Extraction"]
-    D --> E["Python Classification & Matching"]
+    D --> E["Python Classification and Matching"]
 
     E --> F[("MySQL Database")]
 
@@ -88,7 +88,7 @@ flowchart TD
 | n8n Cloud                    | Orchestrates notifications and approval workflows                              |
 | Telegram Bot                 | Delivers job notifications and collects user decisions                         |
 | Flask API                    | Handles authenticated notification and application-status requests             |
-| Cloudflare Tunnel            | Provides secure connectivity between n8n Cloud and the local Flask API         |
+| Cloudflare Tunnel            | Provides connectivity between n8n Cloud and the local Flask API                |
 | Gmail                        | Sends approved application emails when recruiter contact details are available |
 
 **Human-in-the-loop:** Email applications require user approval before sending. Opportunities containing application URLs can be reviewed and submitted manually.
@@ -114,11 +114,11 @@ AI-Job-Application-Management-Assistant/
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
+├── README.md
 │
-├── screenshots/
-│   └── telegram-email-approval-preview.jpg
-│
-└── README.md
+└── screenshots/
+    ├── telegram-email-approval-preview.jpg
+    └── n8n-automation-workflow.png
 ```
 
 ## Installation and Setup
@@ -202,11 +202,7 @@ The system generates an application email preview and sends it to Telegram, allo
 
 The n8n workflow coordinates job processing, Telegram notifications, approval handling, application processing, Gmail integration, and application-status updates.
 
-Save the workflow screenshot as `screenshots/n8n-automation-workflow.png` and add it here:
-
-```markdown
 ![n8n Automation Workflow](./screenshots/n8n-automation-workflow.png)
-```
 
 ## Application Workflow
 
@@ -243,6 +239,7 @@ The project uses locally hosted components and existing automation services. Ext
 - Application link extraction is available; completing external application forms remains a manual step.
 - The n8n workflow and external service credentials must be configured separately.
 - The local scanner and Ollama components require the local machine to be running.
+- The Cloudflare Quick Tunnel must be running when n8n Cloud needs to access the local Flask API.
 
 ## Future Enhancements
 
